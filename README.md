@@ -50,6 +50,7 @@ The defaults below are the template's:
 - `INJECT_SCRIPT_URL` (`InjectScriptUrl`): URL of the MonetizationOS web components script. Empty by default, so nothing is injected. Set it to `https://assets.monetizationos.com/web-components-latest.js` to use MonetizationOS web components. The proxy adds it to `<head>` only on pages where a component transform runs.
 - `MONETIZATION_OS_HOST` (`MosHost`): MonetizationOS API host. Defaults to `https://api.monetizationos.com`.
 - `MONETIZATION_OS_ENDPOINTS_PREFIX` (`MosEndpointsPrefix`): Path prefix for proxied custom endpoints. Defaults to `/mos-endpoints/`.
+- `MONETIZATION_OS_NAMESPACES_PREFIX` (`MosNamespacesPrefix`): Path prefix for the endpoints an app installed, as `<prefix><appId>/endpoints/<path>`. Defaults to `/mos-namespaces/`.
 
 ## Stack Settings
 
@@ -103,7 +104,7 @@ Origin requests also carry the viewer's host and protocol as `X-Forwarded-Host` 
 
 ## Optional: static paths straight to the origin
 
-The proxy passes non-HTML responses through untouched, so CloudFront sends paths ending in a static file extension straight to `ORIGIN_URL` and skips Lambda. This keeps assets off the endpoint's request rate and environments. The `StaticExtensions` stack parameter lists the extensions, matched case-insensitively. It defaults to `css,js,mjs,map,png,jpg,jpeg,gif,webp,avif,svg,ico,woff,woff2,ttf,otf,eot,mp4,webm,mp3,wasm`. Paths under `MONETIZATION_OS_ENDPOINTS_PREFIX` always go to the proxy. Set it to an empty string to send every path through the proxy, for example when the origin only accepts requests from the proxy.
+The proxy passes non-HTML responses through untouched, so CloudFront sends paths ending in a static file extension straight to `ORIGIN_URL` and skips Lambda. This keeps assets off the endpoint's request rate and environments. The `StaticExtensions` stack parameter lists the extensions, matched case-insensitively. It defaults to `css,js,mjs,map,png,jpg,jpeg,gif,webp,avif,svg,ico,woff,woff2,ttf,otf,eot,mp4,webm,mp3,wasm`. Paths under `MONETIZATION_OS_ENDPOINTS_PREFIX` or `MONETIZATION_OS_NAMESPACES_PREFIX` always go to the proxy. Set it to an empty string to send every path through the proxy, for example when the origin only accepts requests from the proxy.
 
 ```sh
 infra/deploy.sh StaticExtensions=css,js,png,jpg,woff2

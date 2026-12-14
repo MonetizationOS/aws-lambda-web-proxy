@@ -8,6 +8,7 @@ export interface Env {
     INJECT_SCRIPT_URL?: string
     MONETIZATION_OS_HOST?: string
     MONETIZATION_OS_ENDPOINTS_PREFIX?: string
+    MONETIZATION_OS_NAMESPACES_PREFIX?: string
     SURFACE_DECISIONS_IGNORE_PATHS?: string
     SURFACE_DECISIONS_COOKIES?: string
     ORIGIN_REQUEST_HEADERS?: Record<string, string>
