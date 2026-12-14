@@ -46,6 +46,9 @@ Parameters:
   MosEndpointsPrefix:
     Type: String
     Default: /mos-endpoints/
+  MosNamespacesPrefix:
+    Type: String
+    Default: /mos-namespaces/
   InjectScriptUrl:
     Type: String
     Default: ""
@@ -145,6 +148,7 @@ Resources:
           AUTHENTICATED_USER_JWT_COOKIE_NAME: !Ref AuthenticatedUserJwtCookieName
           INJECT_SCRIPT_URL: !If [InjectScript, !Ref InjectScriptUrl, !Ref AWS::NoValue]
           MONETIZATION_OS_ENDPOINTS_PREFIX: !Ref MosEndpointsPrefix
+          MONETIZATION_OS_NAMESPACES_PREFIX: !Ref MosNamespacesPrefix
           ORIGIN_REQUEST_HEADERS: !Ref OriginRequestHeaders
           ORIGIN_VERIFY_SECRET: !Ref OriginVerifySecret
 
@@ -183,7 +187,7 @@ Resources:
           var EXTENSIONS = '${Extensions}';
           var STATIC = EXTENSIONS ? new RegExp('\\.(' + EXTENSIONS.split(',').join('|') + ')$', 'i') : null;
           var ORIGIN = /^(https?):\/\/([^\/:?#]+)(?::(\d+))?(\/[^?#]*)?/.exec('${OriginUrl}');
-          var MOS_PREFIX = '${MosEndpointsPrefix}';
+          var MOS_PREFIXES = ['${MosEndpointsPrefix}', '${MosNamespacesPrefix}'];
 
           function handler(event) {
             var request = event.request;
@@ -192,7 +196,8 @@ Resources:
             // A viewer's value would pick the host an origin that trusts these builds URLs from.
             delete headers['x-forwarded-host'];
             delete headers['forwarded'];
-            if (STATIC && ORIGIN && STATIC.test(request.uri) && request.uri.indexOf(MOS_PREFIX) !== 0) {
+            var toMos = MOS_PREFIXES.some(function (prefix) { return request.uri.indexOf(prefix) === 0; });
+            if (STATIC && ORIGIN && STATIC.test(request.uri) && !toMos) {
               var origin = {
                 domainName: ORIGIN[2],
                 customOriginConfig: {
